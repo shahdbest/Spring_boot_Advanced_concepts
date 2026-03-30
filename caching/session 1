@@ -1,0 +1,88 @@
+----- dependency
+
+<!-- Source: https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-cache -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-cache</artifactId>
+    <version>4.1.0-M2</version>
+    <scope>compile</scope>
+</dependency>
+
+
+--------------main class
+package com.springboot.caching;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.annotation.EnableCaching;
+
+@EnableCaching
+@SpringBootApplication
+public class CachingDemoApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(CachingDemoApplication.class, args);
+	}
+
+}
+
+
+-------------controller 
+
+package com.springboot.caching.controller;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class CacheController {
+
+	@GetMapping("withcache")
+	@Cacheable("mycache")
+	public String getData()
+	{
+		
+		try {
+			Thread.sleep(2000);
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		return "hello from the server with cache";
+	}
+	
+	@GetMapping("withoutcache")
+	public String getDataWc()
+	{
+		
+		try {
+			Thread.sleep(2000);
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		return "hello from the server without cache";
+	}
+	
+	
+	
+	
+}
+-----------------------------------urls 
+
+the below url doestnot implement caching so it always take more than 2 second to execute 
+http://localhost:8080/withoutcache
+
+
+the below url  implementa caching so for first time takea more than 2 second to execute and there after executes it in very less time since data is retrieved from the cache 
+
+-> http://localhost:8080/withcache
+
+
+
+
